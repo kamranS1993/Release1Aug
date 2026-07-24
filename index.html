@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haodapay — Release Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1220; --panel:#121A2E; --paper:#EDE7D6; --paper-dim:#C9C2AC;
+    --line:#232C43; --text:#E8EDF7; --text-dim:#8792A8;
+    --foundation:#22B58C; --ledger:#5B8DEF; --support:#A78BFA; --compliance:#E2793D;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink); color:var(--text);
+    font-family:'Inter',sans-serif;
+    padding:40px 20px 70px;
+  }
+  .wrap{max-width:920px; margin:0 auto;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.2em;
+    text-transform:uppercase; color:var(--text-dim); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(30px,5vw,46px);
+    margin:0 0 8px; letter-spacing:-0.01em;
+  }
+  .sub{color:var(--text-dim); font-size:14.5px; max-width:600px; line-height:1.6; margin-bottom:36px;}
+
+  .board{
+    background:#08101F; border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; margin-bottom:44px;
+  }
+  .board-head{
+    background:var(--paper); color:#1a1710;
+    font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px;
+    letter-spacing:0.14em; text-transform:uppercase;
+    padding:10px 18px; display:flex; justify-content:space-between;
+  }
+  .board-rows{padding:6px 0;}
+  .row{
+    display:grid; grid-template-columns:64px 1fr 150px 110px; align-items:center;
+    gap:10px; padding:11px 18px; border-bottom:1px solid #101A2E;
+    font-family:'JetBrains Mono',monospace;
+    animation:flap 0.5s ease both;
+  }
+  .row:last-child{border-bottom:none;}
+  .row:nth-child(1){animation-delay:.05s;} .row:nth-child(2){animation-delay:.15s;}
+  .row:nth-child(3){animation-delay:.25s;} .row:nth-child(4){animation-delay:.35s;}
+  .row:nth-child(5){animation-delay:.45s;} .row:nth-child(6){animation-delay:.55s;}
+  @keyframes flap{
+    from{opacity:0; transform:scaleY(0.4) translateY(-4px); filter:blur(1px);}
+    to{opacity:1; transform:scaleY(1) translateY(0); filter:blur(0);}
+  }
+  @media (prefers-reduced-motion: reduce){ .row{animation:none;} }
+
+  .code{font-size:13px; font-weight:700; color:var(--paper);}
+  .headline{font-family:'Inter',sans-serif; font-size:14px; color:var(--text);}
+  .headline .tag{display:block; font-size:11px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; margin-top:2px;}
+  .departs{font-size:12.5px; color:var(--paper-dim); text-align:right;}
+  .status{font-size:11px; font-weight:700; letter-spacing:0.08em; text-align:right; text-transform:uppercase;}
+  .status.ontime{color:var(--foundation);}
+  .status.tbd{color:var(--compliance); animation:blink 1.6s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;} 50%{opacity:.45;}}
+  @media (prefers-reduced-motion: reduce){ .status.tbd{animation:none;} }
+
+  .linemap{margin-bottom:50px;}
+  .linemap svg{width:100%; height:auto; display:block;}
+  .station-label{font-family:'JetBrains Mono',monospace; font-size:10.5px; fill:var(--text-dim);}
+  .station-date{font-family:'JetBrains Mono',monospace; font-size:9.5px; fill:var(--text-dim);}
+
+  .legend{display:flex; gap:22px; flex-wrap:wrap; margin:14px 2px 0; font-size:11.5px; color:var(--text-dim);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+
+  .tickets{display:grid; gap:14px;}
+  details.ticket{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; border-left:4px solid var(--foundation);
+  }
+  details.ticket.ledger{border-left-color:var(--ledger);}
+  details.ticket.support{border-left-color:var(--support);}
+  details.ticket.compliance{border-left-color:var(--compliance); border-left-style:dashed;}
+
+  summary{
+    list-style:none; cursor:pointer; padding:16px 20px; display:flex;
+    align-items:center; justify-content:space-between; gap:16px;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary .s-left{display:flex; align-items:baseline; gap:12px;}
+  summary .s-code{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-dim); min-width:78px;}
+  summary .s-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:16px;}
+  summary .s-date{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-dim); white-space:nowrap;}
+  summary .chev{font-size:12px; color:var(--text-dim); transition:transform .2s;}
+  details[open] summary .chev{transform:rotate(90deg);}
+
+  .ticket-body{padding:0 20px 20px 20px; border-top:1px dashed var(--line);}
+  .ticket-body p.lead{color:var(--text-dim); font-size:13.5px; line-height:1.6; margin:14px 0 12px;}
+  .ticket-body h4{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--text-dim); margin:14px 0 8px;
+  }
+  .ticket-body ul{margin:0; padding-left:18px;}
+  .ticket-body li{font-size:13.5px; line-height:1.7; color:var(--text);}
+  .oos{
+    background:rgba(226,121,61,0.08); border:1px solid rgba(226,121,61,0.28);
+    border-radius:8px; padding:10px 14px; font-size:12.5px; color:#F0AE86; margin-top:12px;
+  }
+  .oos b{color:var(--compliance);}
+
+  footer{margin-top:40px; text-align:center; color:var(--text-dim); font-size:11.5px; font-family:'JetBrains Mono',monospace;}
+
+  .crew{margin-top:44px; padding-top:36px; border-top:1px solid var(--line);}
+  .crew-head h2{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; margin:6px 0 10px;}
+
+  .fgl{
+    background:linear-gradient(180deg, rgba(91,141,239,0.14), rgba(91,141,239,0.03));
+    border:1px solid rgba(91,141,239,0.4); border-radius:12px;
+    padding:22px 24px; margin-bottom:32px;
+  }
+  .fgl-label{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--ledger);}
+  .fgl-date{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:38px; margin:4px 0 10px;}
+  .fgl-note{font-size:13px; color:var(--text-dim); line-height:1.6; max-width:640px;}
+
+  .sims{margin-top:44px; padding-top:36px; border-top:1px solid var(--line);}
+  .sim-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px;}
+  .sim-card{
+    display:block; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:18px 18px 16px; text-decoration:none; color:var(--text); transition:border-color .15s;
+  }
+  .sim-card:hover{border-color:var(--ledger);}
+  .sim-num{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-dim); margin-bottom:8px;}
+  .sim-title{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:15.5px; margin-bottom:8px;}
+  .sim-desc{font-size:12.5px; color:var(--text-dim); line-height:1.6; margin-bottom:12px;}
+  .sim-link{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ledger);}
+  .crew-table{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden;
+  }
+  .crew-row{
+    display:grid; grid-template-columns:1fr 150px 120px; gap:14px;
+    padding:12px 18px; border-bottom:1px solid var(--line); font-size:13px; align-items:center;
+  }
+  .crew-row:last-child{border-bottom:none;}
+  .crew-row.crew-header{
+    background:#0E1830; font-family:'JetBrains Mono',monospace; font-size:10.5px;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim); font-weight:700;
+  }
+  .crew-row div:nth-child(2){color:var(--support); font-family:'JetBrains Mono',monospace; font-size:12px;}
+  .crew-row div:nth-child(3){color:var(--foundation); font-family:'JetBrains Mono',monospace; font-size:12px;}
+  .crew-row code{
+    background:#0C1220; border:1px solid var(--line); border-radius:4px;
+    padding:1px 6px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--paper);
+  }
+  @media (max-width:640px){
+    .crew-row{grid-template-columns:1fr; gap:4px;}
+    .crew-row div:nth-child(2)::before{content:"Owner: ";}
+    .crew-row div:nth-child(3)::before{content:"Deadline: ";}
+    .crew-row.crew-header{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Haodapay &nbsp;·&nbsp; internal</div>
+  <h1>Release line</h1>
+  <div class="sub">Six phases, one line. Every stop below is a real milestone — click a ticket to see what actually ships there, and what's deliberately left for the next stop.</div>
+
+  <div class="fgl">
+    <div class="fgl-label">First go-live</div>
+    <div class="fgl-date">1 August 2026</div>
+    <div class="fgl-note">1 Jul — manual VAN collection goes live, API integration runs in parallel and automates piece by piece. By 30 Jul — customers get API access. 1 Aug — the platform's headline launch, alongside CGSS training start.</div>
+  </div>
+
+  <div class="board">
+    <div class="board-head"><span>Departures</span><span>24 Jul 2026</span></div>
+    <div class="board-rows">
+      <div class="row">
+        <div class="code">PH-1</div>
+        <div class="headline">Merchant onboarding &amp; collection<span class="tag">foundation line</span></div>
+        <div class="departs">MON 27 JUL</div>
+        <div class="status ontime">On time</div>
+      </div>
+      <div class="row">
+        <div class="code">PH-2</div>
+        <div class="headline">VAN enrollment &amp; wallets<span class="tag">foundation line</span></div>
+        <div class="departs">MON 27 JUL</div>
+        <div class="status ontime">On time</div>
+      </div>
+      <div class="row">
+        <div class="code">PH-3</div>
+        <div class="headline">Bulk VAN lifecycle<span class="tag">foundation line</span></div>
+        <div class="departs">MON 27 JUL</div>
+        <div class="status ontime">On time</div>
+      </div>
+      <div class="row">
+        <div class="code">PH-4.1</div>
+        <div class="headline">Collection reconciliation<span class="tag">ledger line</span></div>
+        <div class="departs">FRI 31 JUL</div>
+        <div class="status ontime">On time</div>
+      </div>
+      <div class="row">
+        <div class="code">PH-5</div>
+        <div class="headline">CGSS — grievance &amp; support<span class="tag">support line</span></div>
+        <div class="departs">WED 5 AUG</div>
+        <div class="status ontime">On time</div>
+      </div>
+      <div class="row">
+        <div class="code">PH-6</div>
+        <div class="headline">Compliance &amp; risk portal<span class="tag">compliance line</span></div>
+        <div class="departs">TBD</div>
+        <div class="status tbd">Awaiting date</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="linemap">
+    <svg viewBox="0 0 880 120" preserveAspectRatio="xMidYMid meet">
+      <line x1="60" y1="60" x2="620" y2="60" stroke="#22B58C" stroke-width="4" stroke-linecap="round"/>
+      <line x1="620" y1="60" x2="760" y2="60" stroke="#5B8DEF" stroke-width="4" stroke-linecap="round"/>
+      <line x1="760" y1="60" x2="820" y2="60" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/>
+      <line x1="820" y1="60" x2="860" y2="60" stroke="#E2793D" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6"/>
+
+      <circle cx="60" cy="60" r="9" fill="#0B1220" stroke="#22B58C" stroke-width="4"/>
+      <circle cx="340" cy="60" r="9" fill="#0B1220" stroke="#22B58C" stroke-width="4"/>
+      <circle cx="620" cy="60" r="9" fill="#0B1220" stroke="#22B58C" stroke-width="4"/>
+      <circle cx="760" cy="60" r="9" fill="#0B1220" stroke="#5B8DEF" stroke-width="4"/>
+      <circle cx="820" cy="60" r="9" fill="#0B1220" stroke="#A78BFA" stroke-width="4"/>
+      <circle cx="860" cy="60" r="9" fill="#0B1220" stroke="#E2793D" stroke-width="4" stroke-dasharray="2 2"/>
+
+      <text x="60" y="34" text-anchor="middle" class="station-label">PH-1</text>
+      <text x="340" y="34" text-anchor="middle" class="station-label">PH-2</text>
+      <text x="620" y="34" text-anchor="middle" class="station-label">PH-3</text>
+      <text x="760" y="34" text-anchor="middle" class="station-label">PH-4.1</text>
+      <text x="820" y="34" text-anchor="middle" class="station-label">PH-5</text>
+      <text x="860" y="34" text-anchor="middle" class="station-label" style="text-anchor:end;">PH-6</text>
+
+      <text x="60" y="90" text-anchor="middle" class="station-date">27 JUL</text>
+      <text x="340" y="90" text-anchor="middle" class="station-date">27 JUL</text>
+      <text x="620" y="90" text-anchor="middle" class="station-date">27 JUL</text>
+      <text x="760" y="90" text-anchor="middle" class="station-date">31 JUL</text>
+      <text x="820" y="90" text-anchor="middle" class="station-date">5 AUG</text>
+      <text x="860" y="90" text-anchor="middle" class="station-date" style="text-anchor:end;">TBD</text>
+    </svg>
+    <div class="legend">
+      <span><i class="dot" style="background:#22B58C"></i>Foundation line — onboarding, VANs, wallets</span>
+      <span><i class="dot" style="background:#5B8DEF"></i>Ledger line — reconciliation</span>
+      <span><i class="dot" style="background:#A78BFA"></i>Support line — CGSS</span>
+      <span><i class="dot" style="background:#E2793D"></i>Compliance line — fraud &amp; risk (date pending)</span>
+    </div>
+  </div>
+
+  <div class="tickets">
+
+    <details class="ticket" open>
+      <summary>
+        <div class="s-left"><span class="s-code">PH-1</span><span class="s-title">Merchant onboarding &amp; collection</span></div>
+        <div class="s-date">MON 27 JUL</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">Establishes merchant onboarding and collection end to end — no settlement yet, this phase only proves money can be collected and correctly attributed.</p>
+        <h4>Delivers</h4>
+        <ul>
+          <li>SBI Master VAN registry — Available / Assigned / Blocked / Disabled</li>
+          <li>Merchant KYC onboarding — PAN, Aadhaar, GST, bank, IFSC</li>
+          <li>Automatic beneficiary registration on approval</li>
+          <li>Merchant wallet creation &amp; customer payment ID generation</li>
+          <li>MIS import from SBI, admin and merchant reconciliation</li>
+        </ul>
+        <div class="oos"><b>Not on this train:</b> any settlement or payout activity.</div>
+      </div>
+    </details>
+
+    <details class="ticket">
+      <summary>
+        <div class="s-left"><span class="s-code">PH-2</span><span class="s-title">VAN enrollment &amp; wallets</span></div>
+        <div class="s-date">MON 27 JUL</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">Phase 1 approves merchants but connects none to a real VAN yet — this phase wires that up, manually, with full audit history.</p>
+        <h4>Delivers</h4>
+        <ul>
+          <li>Header VAN and Sub Header VAN registry</li>
+          <li>Enroll merchant for collection — bank details, cancelled cheque, MDR%</li>
+          <li>Manual VAN-to-merchant assignment with confirmation step</li>
+          <li>Consolidated wallet per merchant across many VANs</li>
+          <li>Disable-not-edit — VANs retire but history never disappears</li>
+        </ul>
+        <div class="oos"><b>Not on this train:</b> customer-level VANs, MDR deduction, automated provisioning, refunds, chargebacks.</div>
+      </div>
+    </details>
+
+    <details class="ticket">
+      <summary>
+        <div class="s-left"><span class="s-code">PH-3</span><span class="s-title">Bulk VAN lifecycle</span></div>
+        <div class="s-date">MON 27 JUL</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">One VAN at a time doesn't scale. This phase generates them in bulk and keeps the SBI activation dance error-free.</p>
+        <h4>Delivers</h4>
+        <ul>
+          <li>Single and bulk generation — up to 100,000 VANs per batch, guaranteed unique</li>
+          <li>Sub Van History with .txt / .xlsx download for SBI's upload format</li>
+          <li>Two-step activation — download ADD file, confirm back in Haodapay</li>
+          <li>Two-step deactivation — download DEL file, confirm back in Haodapay</li>
+          <li>Search VAN, full history preserved on retirement</li>
+        </ul>
+        <div class="oos"><b>Not on this train:</b> SBI still activates manually in YONO — this phase makes the file, not the button.</div>
+      </div>
+    </details>
+
+    <details class="ticket ledger">
+      <summary>
+        <div class="s-left"><span class="s-code">PH-4.1</span><span class="s-title">Collection reconciliation</span></div>
+        <div class="s-date">FRI 31 JUL</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">Every collected rupee gets a formal answer: correctly matched, or flagged. Settlement math waits until this is airtight.</p>
+        <h4>Delivers</h4>
+        <ul>
+          <li>Reconciliation Dashboard</li>
+          <li>Exception Queue with reason codes</li>
+          <li>Manually Match / Write Off workflow, append-only audit trail</li>
+          <li>Daily Reconciliation Summary &amp; Exception Detail reports</li>
+        </ul>
+        <div class="oos"><b>Deferred:</b> Security Deposit, MDR, GST, chargebacks and final settlement → Phase 4.2. Alerts, invoicing, gap analysis → Phase 4.3.</div>
+      </div>
+    </details>
+
+    <details class="ticket support">
+      <summary>
+        <div class="s-left"><span class="s-code">PH-5</span><span class="s-title">CGSS — grievance &amp; support</span></div>
+        <div class="s-date">WED 5 AUG</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">Gives every dispute a structured, auditable path — from complaint to resolution — across four portals.</p>
+        <h4>Delivers</h4>
+        <ul>
+          <li>Customer, Merchant, Agent, and Admin portals</li>
+          <li>Escalation tiers — L1 merchant, L2 coordinator, L3 approver</li>
+          <li>Per-category escalation modes; Fraud defaults straight to L2</li>
+          <li>Merchant block/unblock with a custom customer-facing message</li>
+          <li>Admin-authored Policy, FAQ &amp; Knowledge Base</li>
+        </ul>
+        <div class="oos"><b>Pending:</b> data retention defaults to 5 years, awaiting compliance counsel sign-off.</div>
+      </div>
+    </details>
+
+    <details class="ticket compliance">
+      <summary>
+        <div class="s-left"><span class="s-code">PH-6</span><span class="s-title">Compliance &amp; risk portal</span></div>
+        <div class="s-date">TBD</div><span class="chev">▶</span>
+      </summary>
+      <div class="ticket-body">
+        <p class="lead">Manages fraudulent and high-risk customers per policy — the last stop, and the only one still waiting on a departure time.</p>
+        <h4>Expected to deliver</h4>
+        <ul>
+          <li>Configurable AML risk-rule engine (10 rules already scoped)</li>
+          <li>Merchant/customer review queue for compliance staff</li>
+          <li>Hold and deactivate actions, each requiring a documented reason</li>
+          <li>Voluntary CGSS refunds vs. regulatory FIU/NCRP/RBI holds</li>
+        </ul>
+        <div class="oos"><b>Still open:</b> chargeback ratio thresholds, hold duration by tier, measurement window, merchant SLA, payout API choice — and the launch date itself.</div>
+      </div>
+    </details>
+
+  </div>
+
+  <div class="crew">
+    <div class="crew-head">
+      <span class="eyebrow" style="margin:0;">Ground crew &nbsp;·&nbsp; before boarding</span>
+      <h2>Staff this before training starts</h2>
+      <p class="sub" style="margin-bottom:22px;">First go-live — payment settlement onboarding — begins <b>1 Jul 2026</b>. That's ahead of the Phase 1–3 platform date above, so treat it as the operational/manual start line while the software catches up.</p>
+    </div>
+    <div class="crew-table">
+      <div class="crew-row crew-header">
+        <div>Task</div><div>Owner</div><div>Deadline</div>
+      </div>
+      <div class="crew-row">
+        <div>Full compliance package — security deposit %, risk calculation, MDR &amp; chargeback %, refund policy, settlement policy</div>
+        <div>Sactivel (Compliance)</div>
+        <div>31 Jul 2026</div>
+      </div>
+      <div class="crew-row">
+        <div>CGSS customer-handling training begins</div>
+        <div>—</div>
+        <div>1 Aug 2026</div>
+      </div>
+      <div class="crew-row">
+        <div>Appoint 2 people — 24-hr grievance/support coverage</div>
+        <div>Management</div>
+        <div>Before training</div>
+      </div>
+      <div class="crew-row">
+        <div>Appoint 1 compliance person — final settlement approval</div>
+        <div>Management</div>
+        <div>ASAP</div>
+      </div>
+      <div class="crew-row">
+        <div>Appoint 2 accounts people — 24-hr reconciliation &amp; settlement after hours</div>
+        <div>Management</div>
+        <div>ASAP</div>
+      </div>
+      <div class="crew-row">
+        <div>Supply 10–15 real transactions, different banks, into VAN <code>HAPAHANTW0001</code> — validates reconciliation &amp; VAN capture</div>
+        <div>Geerthana</div>
+        <div>ASAP</div>
+      </div>
+    </div>
+    <div class="oos" style="margin-top:16px;"><b>Accounts role covers all of:</b> statement download &amp; manual upload, wallet reconciliation in Haodapay, running payment settlement, and creating Sub VANs for new merchants.</div>
+    <div class="oos" style="border-color:rgba(226,121,61,0.5); margin-top:10px;"><b>For management:</b> fill the accounts, compliance, and support seats above as early as possible — training can't start without them.</div>
+  </div>
+
+  <div class="sims">
+    <div class="eyebrow" style="margin-bottom:6px;">Live simulations &nbsp;·&nbsp; try before it ships</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:22px; margin:0 0 18px;">See it before it's live</h2>
+    <div class="sim-grid">
+      <a class="sim-card" href="https://importrecon.netlify.app/" target="_blank" rel="noopener">
+        <div class="sim-num">01</div>
+        <div class="sim-title">Upload &amp; Reconcile Simulator</div>
+        <div class="sim-desc">Upload a real bank statement, watch it get matched to a merchant VAN live — the same logic Geerthana's test transactions get checked against.</div>
+        <div class="sim-link">importrecon.netlify.app →</div>
+      </a>
+      <a class="sim-card" href="https://recon-collection.netlify.app/" target="_blank" rel="noopener">
+        <div class="sim-num">02</div>
+        <div class="sim-title">Settlement, SQD &amp; MDR+GST Calculator</div>
+        <div class="sim-desc">Edit daily collections and chargebacks, watch Security Deposit, MDR, GST and final settlement cascade automatically.</div>
+        <div class="sim-link">recon-collection.netlify.app →</div>
+      </a>
+      <a class="sim-card" href="https://cgss.netlify.app/" target="_blank" rel="noopener">
+        <div class="sim-num">03</div>
+        <div class="sim-title">Customer Grievance (CGSS)</div>
+        <div class="sim-desc">Walk the full dispute workflow end to end — customer, merchant, agent, and admin portals.</div>
+        <div class="sim-link">cgss.netlify.app →</div>
+      </a>
+    </div>
+  </div>
+
+  <footer>NOT CONNECTED TO PRODUCTION DATA &nbsp;·&nbsp; PLEASE CONFIRM PHASE 6 DEPARTURE TIME</footer>
+</div>
+</body>
+</html>
